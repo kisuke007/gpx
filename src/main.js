@@ -1,6 +1,6 @@
 import L from 'leaflet'
 import 'leaflet-timedimension'
-import omnivore from '@mapbox/leaflet-omnivore'
+import toGeoJSON from '@mapbox/togeojson'
 import 'leaflet-easybutton'
 
 import 'leaflet/dist/leaflet.css'
@@ -66,7 +66,7 @@ const icon = L.icon({
     iconAnchor: [5, 25]
 });
 
-const customLayer = L.geoJson(null, {
+const gpxLayer = L.geoJson(null, {
     pointToLayer: function (feature, latLng) {
         if (feature.properties.hasOwnProperty('last')) {
             return new L.Marker(latLng, {
@@ -77,7 +77,6 @@ const customLayer = L.geoJson(null, {
     }
 });
 
-let gpxLayer;
 let gpxTimeLayer;
 
 const fileElem = document.getElementById("selfile");
@@ -89,10 +88,11 @@ fileElem.addEventListener("change", (evt) => {
         if (gpxTimeLayer) {
             map.removeLayer(gpxTimeLayer);
         }
-        customLayer.clearLayers();
-        gpxLayer = null;
+        gpxLayer.clearLayers();
         gpxTimeLayer = null;
-        gpxLayer = omnivore.gpx.parse(reader.result, null, customLayer);
+        const dom = new DOMParser().parseFromString(reader.result, "text/xml");
+        const geojson = toGeoJSON.gpx(dom); 
+        gpxLayer.addData(geojson);
         gpxTimeLayer = L.timeDimension.layer.geoJson(gpxLayer, {
             updateTimeDimension: true,
             addlastPoint: true,

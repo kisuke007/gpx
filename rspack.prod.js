@@ -1,15 +1,17 @@
+const { rspack } = require('@rspack/core');
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin')
 
 module.exports = {
+    mode: 'production',
     entry: {
         'main': './src/main.js'
     },
     output: {
         path: path.resolve(__dirname, 'docs'),
-		filename: './[name]/bundle.js',
+        filename: './[name]/bundle.js',
         clean: true,
-	},
+    },
     plugins: [
         new HtmlWebpackPlugin({
             inject: 'body',
@@ -18,11 +20,11 @@ module.exports = {
             template: './src/index.html'
         }),
     ],
-    module:{
-        rules:[
+    module: {
+        rules: [
             {
                 test: /\.css$/,
-                use:[
+                use: [
                     'style-loader',
                     'css-loader'
                 ]
@@ -37,6 +39,17 @@ module.exports = {
         extensions: [
             '.js'
         ]
-    }
+    },
+    optimization: {
+        minimize: true,
+        minimizer: [
+            new rspack.SwcJsMinimizerRspackPlugin({
+                comments: false,
+                compress: {
+                    drop_console: true,
+                },
+            }),
+            new rspack.LightningCssMinimizerRspackPlugin(),
+        ],
+    },
 }
-
